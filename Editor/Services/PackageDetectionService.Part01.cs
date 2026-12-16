@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using PackageManagerPackageInfo = UnityEditor.PackageManager.PackageInfo;
@@ -250,6 +251,13 @@ namespace Deucarian.PackageInstaller.Editor
                 installedReference.Trim(),
                 targetReference.Trim(),
                 StringComparison.Ordinal);
+        }
+
+        internal bool MatchesLockedRevision(string packageId, string revision)
+        {
+            return _installedPackageHashes.TryGetValue(packageId, out string hash) &&
+                hash.Length == 40 && hash.All(Uri.IsHexDigit) &&
+                string.Equals(hash, revision, StringComparison.OrdinalIgnoreCase);
         }
 
         public string GetInstalledIdentity(string packageId)

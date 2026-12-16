@@ -954,8 +954,10 @@ namespace Deucarian.PackageInstaller.Editor.Tests
             }
         }
 
-        [Test]
-        public void PlannerFailureOffersRetryAndReplansFromCurrentRegistry()
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void PlannerFailureOffersRetryAndReplansFromCurrentRegistry(bool installed, bool current)
         {
             PackageDefinition dependency = CreatePackage(
                 "Retry Dependency",
@@ -990,14 +992,29 @@ namespace Deucarian.PackageInstaller.Editor.Tests
                 CollectionAssert.IsEmpty(client.AddedUrls);
 
                 registeredPackages.Add(dependency);
-                detection.ReplaceInstalledPackageForTests(
-                    dependency.PackageId,
-                    dependency.DevelopmentUrl,
-                    PackageInstallSourceType.Git);
-                Assert.IsTrue(installer.RetryLastPlannerFailure());
+                string head = new string('a', 40);
+                if (installed)
+                {
+                    detection.ReplaceInstalledPackageForTests(dependency.PackageId, dependency.DevelopmentUrl,
+                        PackageInstallSourceType.Git, packageHash: current ? head : new string('b', 40));
+                    installer.CheckedStatus = (package, channel) =>
+                        PackageUpdateStatus.UpToDate(package, channel, package.GetUrl(channel), head, head);
+                }
 
+                Assert.IsTrue(installer.RetryLastPlannerFailure());
                 Assert.IsFalse(installer.CanRetryLastPlannerFailure);
-                CollectionAssert.AreEqual(new[] { root.DevelopmentUrl }, client.AddedUrls);
+                if (!current)
+                {
+                    CollectionAssert.AreEqual(new[] { dependency.DevelopmentUrl }, client.AddedUrls);
+                    client.Requests.Single().CompleteSuccess(dependency.PackageId, "1.1.0");
+                    service.UpdateForTests();
+                }
+
+                CollectionAssert.AreEqual(current ? new[] { root.DevelopmentUrl } :
+                    new[] { dependency.DevelopmentUrl, root.DevelopmentUrl }, client.AddedUrls);
+                client.Requests.Last().CompleteSuccess(root.PackageId, "1.0.0");
+                service.UpdateForTests();
+                Assert.IsFalse(service.IsBusy);
             }
         }
 
