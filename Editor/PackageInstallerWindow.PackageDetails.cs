@@ -41,7 +41,7 @@ namespace Deucarian.PackageInstaller.Editor
                 form.Note(() => package.Description);
                 form.ReadOnly("installer-selected-version", "Installed", () => owner._packageDetectionService.TryGetInstalledPackage(package.PackageId, out var info) ? info.version : "Not installed");
                 form.ReadOnly("installer-selected-available", "Available", () => string.IsNullOrWhiteSpace(Status.LatestVersion) ? "Check updates" : Status.LatestVersion);
-                form.ReadOnly("installer-selected-update", "Status", () => GetUpdateStatusText(Status));
+                form.ReadOnly("installer-selected-update", "Status", () => Status.HasCheckProblem ? Status.Label : GetUpdateStatusText(Status));
                 BuildRequirements();
                 if (package.IsTemplate && package.CompositionPresets.Count > 0) BuildComposition();
                 BuildActions();

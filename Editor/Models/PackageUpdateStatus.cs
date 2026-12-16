@@ -76,7 +76,11 @@ namespace Deucarian.PackageInstaller.Editor
 
         public bool IsReloadPending => Kind == PackageUpdateStatusKind.ReloadPending;
 
-        public bool NeedsAttention => IsUpdateAvailable || IsSourceMigrationAvailable || IsReloadPending;
+        public bool HasCheckProblem => Kind == PackageUpdateStatusKind.Failed ||
+            Kind == PackageUpdateStatusKind.CannotDetermine;
+
+        public bool NeedsAttention => IsUpdateAvailable || IsSourceMigrationAvailable ||
+            IsReloadPending || HasCheckProblem;
 
         public string ShortInstalledRevision => ShortenRevision(InstalledRevision);
 

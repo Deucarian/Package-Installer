@@ -750,6 +750,71 @@ namespace Deucarian.PackageInstaller.Editor.Tests
             Assert.AreEqual(latestRevision, status.LatestRevision);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OfflineCheckRemainsVisibleAndCannotBecomeAnUpdate(bool mixed)
+        {
+            const string installed = "1111111111111111111111111111111111111111";
+            const string latest = "2222222222222222222222222222222222222222";
+            var unavailable = CreatePackage();
+            var online = new PackageDefinition("Online", "com.deucarian.online",
+                "https://github.com/Deucarian/Online.git#main", "Available", Array.Empty<string>(),
+                PackageKind.Library, "https://github.com/Deucarian/Online.git#develop");
+            var packages = mixed ? new[] { unavailable, online } : new[] { unavailable };
+            PackageUpdateCheckService.GitProcessRunnerForTests = (args, token, timeout) =>
+                args.Contains("Online.git") ? PackageUpdateCheckService.GitProcessResult.Ok(
+                    latest + "\trefs/heads/develop\n") : PackageUpdateCheckService.GitProcessResult.Fail("Offline");
+            PackageUpdateCheckService.GitPackageVersionResolverForTests =
+                (_, __, ___) => PackageUpdateCheckService.PackageVersionResult.Ok("1.2.0");
+
+            using (var detection = new PackageDetectionService())
+            using (var checks = new PackageUpdateCheckService(detection))
+            {
+                foreach (var package in packages)
+                    detection.ReplaceInstalledPackageForTests(package.PackageId,
+                        package.StableUrl.Replace("#main", "#" + installed), PackageInstallSourceType.Git, "1.1.0");
+
+                UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                    new System.Text.RegularExpressions.Regex("Update check failed for .*Offline"));
+                checks.CheckForUpdates(packages, _ => PackageChannel.Development);
+                PumpFullCheckUntilIdle(checks);
+                Assert.IsTrue(checks.LastCheckedUtc.HasValue);
+                var failure = checks.GetStatus(unavailable, PackageChannel.Development);
+                Assert.AreEqual(PackageUpdateStatusKind.Failed, failure.Kind);
+                Assert.IsTrue(failure.NeedsAttention);
+                StringAssert.Contains("Offline", failure.Message);
+                StringAssert.Contains("Offline", checks.LastFailureMessage);
+                var text = PackageInstallerWindow.DescribeUpdateChecks(
+                    packages.Select(p => checks.GetStatus(p, PackageChannel.Development)),
+                    checks.IsChecking, checks.LastCheckedUtc.HasValue, out bool hasUpdates);
+                Assert.AreEqual(mixed ? "1 check failed · 1 update available" : "1 check failed", text);
+                Assert.AreEqual(mixed, hasUpdates);
+                CollectionAssert.AreEqual(mixed ? new[] { online } : Array.Empty<PackageDefinition>(),
+                    checks.GetPackagesWithUpdates(packages, _ => PackageChannel.Development));
+            }
+        }
+
+        [Test]
+        public void OnlyVerifiedCompletionCanReportNoUpdates()
+        {
+            var package = CreatePackage();
+            var channel = PackageChannel.Stable;
+            var current = PackageUpdateStatus.UpToDate(package, channel, package.StableUrl, "abc", "abc");
+            var unknown = PackageUpdateStatus.Unknown(package, channel);
+            var unverified = PackageUpdateStatus.CannotDetermine(package, channel, package.StableUrl, "", "No revision");
+            Assert.IsTrue(unverified.NeedsAttention);
+            Assert.AreEqual("No updates found", PackageInstallerWindow.DescribeUpdateChecks(
+                new[] { current }, false, true, out _));
+            Assert.AreEqual("1 unverified", PackageInstallerWindow.DescribeUpdateChecks(
+                new[] { current, unverified }, false, true, out _));
+            Assert.AreEqual("Check for package updates", PackageInstallerWindow.DescribeUpdateChecks(
+                new[] { unknown }, false, false, out _));
+            Assert.AreEqual("Checking updates…", PackageInstallerWindow.DescribeUpdateChecks(
+                new[] { current }, true, true, out _));
+            Assert.AreEqual("No installed packages to check", PackageInstallerWindow.DescribeUpdateChecks(
+                Array.Empty<PackageUpdateStatus>(), false, true, out _));
+        }
+
         [Test]
         public void EmptyUpdateCheckIsSilentAndDoesNotRecordFailure()
         {
