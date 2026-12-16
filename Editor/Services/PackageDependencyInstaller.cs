@@ -318,6 +318,8 @@ namespace Deucarian.PackageInstaller.Editor
 
         internal Action<PackageDependencyInstallPlan, string, Action<bool>> PreflightConfirmation { get; set; }
 
+        internal Func<PackageDefinition, PackageChannel, PackageUpdateStatus> CheckedStatus { get; set; }
+
         internal event Action PreflightCompleted;
 
         internal bool IsAwaitingPreflight { get; private set; }
@@ -1062,43 +1064,45 @@ namespace Deucarian.PackageInstaller.Editor
                 return false;
             }
 
-            bool isInstalledAtTargetOrNewer = IsInstalledAtTargetOrNewer(packageDefinition, targetChannel);
-
-            if (isDependency)
+            if (includeInstalledRequestedPackages ||
+                !_packageDetectionService.IsInstalled(packageDefinition.PackageId))
             {
-                // Update and reinstall operations must refresh the entire dependency
-                // closure before the requested root. A Git dependency can still point
-                // at the same movable channel (for example #main) while its resolved
-                // commit is stale, so channel equality alone is not proof that the
-                // dependency satisfies the root package's current API contract.
-                return includeInstalledRequestedPackages || !isInstalledAtTargetOrNewer;
+                return true;
             }
 
-            return includeInstalledRequestedPackages || !isInstalledAtTargetOrNewer;
-        }
-
-        private bool IsInstalledAtTargetOrNewer(PackageDefinition packageDefinition, PackageChannel targetChannel)
-        {
-            if (!_packageDetectionService.IsInstalled(packageDefinition.PackageId))
+            if (!_packageDetectionService.TryGetInstalledPackageChannel(
+                    packageDefinition, out PackageChannel installedChannel, out string reference))
             {
                 return false;
             }
 
-            if (!_packageDetectionService.TryGetInstalledPackageChannel(
-                    packageDefinition,
-                    out PackageChannel installedChannel,
-                    out _))
+            // Do not replace independent overrides or downgrade a development dependency.
+            if (isDependency && installedChannel == PackageChannel.Custom)
             {
-                return true;
+                return false;
             }
 
-            if (installedChannel == targetChannel)
+            if (installedChannel != targetChannel)
             {
-                return true;
+                return installedChannel != PackageChannel.Development || targetChannel != PackageChannel.Stable;
             }
 
-            return installedChannel == PackageChannel.Development &&
-                   targetChannel == PackageChannel.Stable;
+            if (!isDependency ||
+                !_packageDetectionService.TryGetInstalledPackageSourceType(packageDefinition.PackageId, out var source) ||
+                source != PackageInstallSourceType.Git ||
+                !PackageGitReference.MatchesChannel(reference, packageDefinition.GetUrl(targetChannel)))
+            {
+                return false;
+            }
+
+            // A movable ref alone cannot prove compatibility. Refresh it before the root
+            // unless the selected head and the current lock both match the checked snapshot.
+            PackageUpdateStatus status = CheckedStatus?.Invoke(packageDefinition, targetChannel);
+            return status == null || status.Kind != PackageUpdateStatusKind.UpToDate ||
+                status.Channel != targetChannel || status.PackageId != packageDefinition.PackageId ||
+                !PackageGitReference.MatchesChannel(status.SelectedUrl, reference) ||
+                !string.Equals(status.InstalledRevision, status.LatestRevision, StringComparison.OrdinalIgnoreCase) ||
+                !_packageDetectionService.MatchesLockedRevision(packageDefinition.PackageId, status.LatestRevision);
         }
 
         private PackageChannel ResolveDependencyChannel(

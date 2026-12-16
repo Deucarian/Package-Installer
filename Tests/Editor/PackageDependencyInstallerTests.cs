@@ -353,6 +353,62 @@ namespace Deucarian.PackageInstaller.Editor.Tests
             }
         }
 
+        private const string CurrentHash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        private const string OlderHash = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+        [TestCase(PackageChannel.Stable)]
+        [TestCase(PackageChannel.Development)]
+        public void NewRootRechecksMovableDependencyAgainstLockedCommit(PackageChannel channel)
+        {
+            var dependency = CreatePackage("Shared", "com.deucarian.shared", "Dependency",
+                developmentUrl: "https://github.com/Deucarian/Shared.git#develop");
+            var root = CreatePackage("Root", "com.deucarian.root", "Root", new[] { dependency.PackageId },
+                developmentUrl: "https://github.com/Deucarian/Root.git#develop");
+            using (var fixture = new PlanFixture(dependency, root))
+            {
+                string url = dependency.GetUrl(channel);
+                PackageDependencyInstallPlan Plan() =>
+                    fixture.Installer.CreateInstallPlan(new[] { root }, _ => channel, false);
+
+                void AssertRefresh()
+                {
+                    var plan = Plan();
+                    Assert.IsTrue(plan.IsValid, plan.ErrorMessage);
+                    CollectionAssert.AreEqual(new[] { dependency, root }, plan.Packages);
+                    CollectionAssert.Contains(plan.Steps.Last().PrerequisitePackageIds, dependency.PackageId);
+                    Assert.AreEqual(url, plan.Steps.First().TargetUrl);
+                }
+
+                AssertRefresh();
+                fixture.DetectionService.ReplaceInstalledPackageForTests(
+                    dependency.PackageId, url, PackageInstallSourceType.Git, packageHash: OlderHash);
+                AssertRefresh();
+                fixture.Installer.CheckedStatus = (package, target) =>
+                    PackageUpdateStatus.UpdateAvailable(package, target, url, OlderHash, CurrentHash);
+                AssertRefresh();
+                fixture.Installer.CheckedStatus = (package, target) =>
+                    PackageUpdateStatus.UpToDate(package, target, url, CurrentHash, CurrentHash);
+                AssertRefresh(); // check no longer matches the lock
+                fixture.DetectionService.ReplaceInstalledPackageForTests(
+                    dependency.PackageId, url, PackageInstallSourceType.Git, packageHash: CurrentHash);
+                CollectionAssert.AreEqual(new[] { root }, Plan().Packages);
+            }
+        }
+
+        [TestCase(PackageInstallSourceType.Git, "https://github.com/Deucarian/Editor.git#" + CurrentHash)]
+        [TestCase(PackageInstallSourceType.Local, "file:../Editor")]
+        [TestCase(PackageInstallSourceType.Embedded, "file:com.deucarian.editor")]
+        public void NewRootPreservesIndependentDependency(PackageInstallSourceType source, string reference)
+        {
+            using (var fixture = PlanFixture.CreateDefault())
+            {
+                fixture.DetectionService.ReplaceInstalledPackageForTests(fixture.Editor.PackageId, reference, source);
+                var plan = fixture.Installer.CreateInstallPlan(new[] { fixture.Logging }, _ => PackageChannel.Stable, false);
+                Assert.IsTrue(plan.IsValid, plan.ErrorMessage);
+                CollectionAssert.AreEqual(new[] { fixture.Logging }, plan.Packages);
+            }
+        }
+
         [Test]
         public void AlreadyCorrectSharedDependencyDoesNotCreateFalseTargetConflict()
         {
@@ -378,7 +434,9 @@ namespace Deucarian.PackageInstaller.Editor.Tests
                 fixture.DetectionService.ReplaceInstalledPackageForTests(
                     shared.PackageId,
                     shared.DevelopmentUrl,
-                    PackageInstallSourceType.Git);
+                    PackageInstallSourceType.Git, packageHash: CurrentHash);
+                fixture.Installer.CheckedStatus = (package, channel) =>
+                    PackageUpdateStatus.UpToDate(package, channel, package.GetUrl(channel), CurrentHash, CurrentHash);
 
                 PackageDependencyInstallPlan plan = fixture.Installer.CreateInstallPlan(
                     new[] { stableRoot, developmentRoot },

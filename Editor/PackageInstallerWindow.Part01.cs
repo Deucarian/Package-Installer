@@ -332,6 +332,11 @@ namespace Deucarian.PackageInstaller.Editor
                 _packageInstallService,
                 _packageDetectionService);
             _packageDependencyInstaller.PreflightConfirmation = ConfirmContextualOperation;
+            DateTime openedUtc = DateTime.UtcNow;
+            _packageDependencyInstaller.CheckedStatus = (package, channel) =>
+                !_packageUpdateCheckService.IsChecking && _packageUpdateCheckService.LastCheckedUtc >= openedUtc
+                    ? _packageUpdateCheckService.GetStatus(package, channel)
+                    : null;
             _packageDependencyInstaller.PreflightCompleted += HandlePreflightCompleted;
             _packageGraphBuilder = new PackageGraphBuilder(
                 packageId => _packageDetectionService != null && _packageDetectionService.IsInstalled(packageId),

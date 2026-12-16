@@ -87,6 +87,14 @@ Package ID: `com.deucarian.package-installer`
 
 ## Install
 
+Start a clean project with Bootstrap. The Installer Git URL alone cannot install Editor and Logging.
+
+1. In Unity Package Manager, choose **Install package from Git URL**. Enter `https://github.com/Deucarian/Bootstrap.git#main` for Stable or `https://github.com/Deucarian/Bootstrap.git#develop` for Development.
+2. Open **Tools > Deucarian > Set Up or Repair...**. Choose the matching channel, review Editor, Logging and Package Installer, then confirm setup.
+3. After compilation, open **Tools > Deucarian > Package Installer...**.
+
+### Direct references for projects that already resolve Editor and Logging
+
 Stable:
 
 ```json
@@ -101,12 +109,7 @@ Development:
 
 npm/scoped-registry distribution is deferred for now. Use Git URLs until the manual release process is finalized.
 
-You can also use Unity's Package Manager window:
-
-1. Open `Window > Package Manager`.
-2. Select `+ > Add package from git URL...`.
-3. Enter the installer Git URL.
-4. Open `Tools > Deucarian > Package Installer...`.
+When installing a new package, Installer refreshes a matching Git branch dependency before the requested package unless the checked channel head matches the locked commit. Local, embedded and independently pinned dependencies are preserved. Check their compatibility separately.
 
 ## Unity compatibility
 
