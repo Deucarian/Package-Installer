@@ -130,7 +130,7 @@ namespace Deucarian.PackageInstaller.Editor.Development
 
         internal void SetPackages(IReadOnlyList<DevelopmentInstalledPackage> packages, Action<DevelopmentInstalledPackage> select)
         {
-            if (packages.Count == 0) { packageForm.Note(() => "No supported installed Deucarian packages. Open Package Installer to install one."); return; }
+            if (packages.Count == 0) { packageForm.Note(() => "No supported installed KernKits. Open Package Installer to install one."); return; }
             var package = packageForm.Choice("development-package", "Package", packages.Select(p => p.Name).ToArray(),
                 () => Math.Max(0, packages.ToList().FindIndex(p => p.Id == workflow.Package?.Id)), i => select(packages[i]));
             package.parent.SendToBack();

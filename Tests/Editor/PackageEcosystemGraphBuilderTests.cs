@@ -2826,7 +2826,7 @@ namespace Deucarian.PackageInstaller.Editor.Tests
                 .ToArray();
 
             CollectionAssert.AreEquivalent(
-                new[] { "Deucarian root", "Group", "Package", "Installed", "Not installed" },
+                new[] { "KernKits root", "Group", "Package", "Installed", "Not installed" },
                 labels);
             CollectionAssert.DoesNotContain(labels, "Dependency flow");
             CollectionAssert.DoesNotContain(labels, "Integration connection");
@@ -3205,6 +3205,17 @@ namespace Deucarian.PackageInstaller.Editor.Tests
             Assert.That(layout.NodeRects["com.deucarian.session"].height, Is.EqualTo(selectedMetrics.Height).Within(0.1f));
             Assert.That(layout.NodeRects["com.deucarian.logging"].width, Is.EqualTo(relatedMetrics.Width).Within(0.1f));
             Assert.That(layout.NodeRects["com.deucarian.logging"].height, Is.EqualTo(relatedMetrics.Height).Within(0.1f));
+        }
+
+        [TestCase("KernKit Movement FPS", "Movement FPS")]
+        [TestCase("KernKit Common", "Common")]
+        [TestCase("KernKits", "KernKits")]
+        public void PresentationPolicy_KitNamesRemainIntactOutsideCompactViews(string full, string compact)
+        {
+            Assert.AreEqual(compact, PackageGraphPresentationPolicy.GetGraphTitle(
+                full, PackageGraphNodePresentationLevel.Compact));
+            Assert.AreEqual(full, PackageGraphPresentationPolicy.GetGraphTitle(
+                full, PackageGraphNodePresentationLevel.Full));
         }
 
         [Test]
@@ -3738,7 +3749,7 @@ namespace Deucarian.PackageInstaller.Editor.Tests
                     PackageGraphNavigationState.Overview());
 
             Assert.AreEqual("overview", overviewRows[0].Id);
-            Assert.AreEqual("Deucarian Overview", overviewRows[0].DisplayName);
+            Assert.AreEqual("KernKits Overview", overviewRows[0].DisplayName);
             Assert.AreEqual("package-installer", overviewRows[0].IconKey);
             Assert.AreEqual(
                 graph.Nodes.Count + " not installed",

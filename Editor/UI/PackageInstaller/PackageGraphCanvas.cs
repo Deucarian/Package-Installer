@@ -1051,7 +1051,7 @@ namespace Deucarian.PackageInstaller.Editor
             hub.style.top = _layoutResult.HubRect.y;
             hub.style.width = _layoutResult.HubRect.width;
             hub.style.height = _layoutResult.HubRect.height;
-            hub.tooltip = "Return to Deucarian overview";
+            hub.tooltip = "Return to KernKits overview";
             hub.RegisterCallback<ClickEvent>(evt =>
             {
                 if (_interactionsLocked)
@@ -1083,7 +1083,7 @@ namespace Deucarian.PackageInstaller.Editor
             hubIcon.AddToClassList("dpi-graph-hub__icon");
             hub.Add(hubIcon);
 
-            Label title = new Label("Deucarian");
+            Label title = new Label("KernKits");
             title.AddToClassList("dpi-graph-hub__title");
             hub.Add(title);
 

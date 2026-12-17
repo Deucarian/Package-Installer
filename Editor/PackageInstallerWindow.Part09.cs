@@ -338,7 +338,7 @@ namespace Deucarian.PackageInstaller.Editor
 
             ImGui.DrawPanel("Ecosystem Overview", () =>
             {
-                DeucarianEditorTextGUI.LabelField("Deucarian Unity Package System", _styles.TitleStyle);
+                DeucarianEditorTextGUI.LabelField("KernKits", _styles.TitleStyle);
                 DeucarianEditorTextGUI.LabelField(
                     "Select a group or package node to inspect details. Use pan, zoom, Fit, 100%, and Center to navigate the graph.",
                     _styles.MutedMiniLabelStyle);

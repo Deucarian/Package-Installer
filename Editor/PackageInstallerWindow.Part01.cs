@@ -108,7 +108,7 @@ namespace Deucarian.PackageInstaller.Editor
             window.titleContent = DeucarianEditorIcons.GetIconContent(
                 DeucarianEditorIconIds.CreatePackage,
                 WindowTitle,
-                "Open the Deucarian Package Installer.");
+                "Open KernKit Package Installer.");
             window.navigation?.Navigate(DeucarianToolIds.PackageInstaller);
             DeucarianEditorWorkspace.ConfigureWindow(window);
             window.Show();
@@ -312,7 +312,7 @@ namespace Deucarian.PackageInstaller.Editor
             titleContent = DeucarianEditorIcons.GetIconContent(
                 DeucarianEditorIconIds.CreatePackage,
                 WindowTitle,
-                "Open the Deucarian Package Installer.");
+                "Open KernKit Package Installer.");
             minSize = new Vector2(MinWindowWidth, MinWindowHeight);
             _viewMode = ResolveInstallerViewMode(_viewMode);
 
