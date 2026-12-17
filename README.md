@@ -1,4 +1,4 @@
-# Deucarian Package Installer
+# KernKit Package Installer
 
 ## Local package development (1.4.5)
 
@@ -36,9 +36,9 @@ Requires Editor 1.5.0 or newer. Development is delivered through Git `#develop`;
 
 ## What this is
 
-`com.deucarian.package-installer` is a small editor-only Unity Package Manager package that adds a custom installer window for Deucarian packages.
+`com.deucarian.package-installer` is a small editor-only Unity Package Manager package that adds a custom installer window for KernKits.
 
-It is the Deucarian ecosystem front door for installing standalone packages, integration packages, suite packages, templates, and explicitly declared package samples from Package Registry metadata.
+It is the KernKits ecosystem front door for installing standalone packages, integration packages, suite packages, templates, and explicitly declared package samples from Package Registry metadata.
 
 Current package version: `1.7.6`.
 
@@ -54,8 +54,8 @@ The Installer opens with a loading state. Local catalog reads run in the backgro
 
 ## When to use it
 
-- You want to browse and install Deucarian UPM packages from inside Unity.
-- You need dependency-first install/update flows for registered Deucarian packages.
+- You want to browse and install KernKits from inside Unity.
+- You need dependency-first install/update flows for registered KernKits.
 - You need to switch between stable Git `#main` and development Git `#develop` channels.
 - You want explicit sample import actions after package installation.
 - You want package status, update checks, and advanced package-reference details.
@@ -77,7 +77,7 @@ Tools > Deucarian > Package Installer...
 
 Select Stable or Development, choose a package, and click `Install`. Ordinary safe one-package actions start immediately; a contextual preflight appears only for bulk, multi-step, source-migration, downgrade, fallback, conflict, or destructive operations. Import samples only when the package detail view shows a sample you explicitly want.
 
-## Deucarian Menu
+## Unity menu path
 
 The installer keeps its governed standalone Unity Editor entry point at `Tools > Deucarian > Package Installer...` and registers a sanitized status card and stable open action explicitly with Deucarian Control Center. Package Registry owns the approved global menu policy.
 
@@ -114,14 +114,14 @@ Requires Unity 2021.3 or newer.
 
 Dependencies:
 
-- `com.deucarian.editor` for shared Deucarian editor chrome, styles, icons, and status badges.
+- `com.deucarian.editor` for shared KernKits editor chrome, styles, icons, and status badges.
 - `com.deucarian.logging` for installer diagnostics.
 
 ## Logging
 
-This package uses `com.deucarian.logging` for diagnostics and `com.deucarian.editor` for shared Deucarian editor chrome, styles, icons, and status badges.
+This package uses `com.deucarian.logging` for diagnostics and `com.deucarian.editor` for shared KernKits editor chrome, styles, icons, and status badges.
 
-Package Installer diagnostics use stable package categories: `PackageInstaller`, `PackageInstaller.Registry`, `PackageInstaller.Install`, `PackageInstaller.Samples`, and `PackageInstaller.UpdateChecks`. Configure Deucarian Logging filters by category and level to isolate registry loading, install/remove operations, sample imports, or update checks. Entries flow through the shared ring buffer for recent-diagnostic inspection and remain compatible with future telemetry sinks.
+Package Installer diagnostics use stable package categories: `PackageInstaller`, `PackageInstaller.Registry`, `PackageInstaller.Install`, `PackageInstaller.Samples`, and `PackageInstaller.UpdateChecks`. Configure KernKit Logging filters by category and level to isolate registry loading, install/remove operations, sample imports, or update checks. Entries flow through the shared ring buffer for recent-diagnostic inspection and remain compatible with future telemetry sinks.
 
 ## Usage
 
@@ -205,7 +205,7 @@ Registered packages are first-class UPM packages with their own package IDs:
 - `com.deucarian.template.game.survivors`
 - `com.deucarian.template.game.movement-fps`
 
-`Install All` installs all missing non-template registered packages in dependency order. Template packages remain visible and individually installable, but global install-all operations skip them so starter projects are not pulled in as normal runtime or system packages. Single install, reinstall, single update, and update-all operations install missing registered Deucarian dependencies first, then install the requested package.
+`Install All` installs all missing non-template registered packages in dependency order. Template packages remain visible and individually installable, but global install-all operations skip them so starter projects are not pulled in as normal runtime or system packages. Single install, reinstall, single update, and update-all operations install missing registered KernKit dependencies first, then install the requested package.
 
 Templates may also declare named composition presets. The installer presents
 those as a small setup choice, lets developers fine-tune optional connections,
@@ -279,7 +279,7 @@ git diff --check
 
 ## Update Checks
 
-`Check for Updates` is source-aware. Git-installed packages are compared by installed revision and the latest revision returned by `git ls-remote`. Every registry-installed Deucarian package is reported as a Git source migration using the selected catalog URL; the installer does not query npm metadata or dist-tags for this decision.
+`Check for Updates` is source-aware. Git-installed packages are compared by installed revision and the latest revision returned by `git ls-remote`. Every registry-installed KernKit package is reported as a Git source migration using the selected catalog URL; the installer does not query npm metadata or dist-tags for this decision.
 
 For non-installer packages, `Migrate to Git` queues the selected stable or development catalog URL directly. Package Installer never silently migrates itself: `Open Bootstrap` invokes Bootstrap's stable public editor API through a narrow optional reflection bridge, and if Bootstrap is absent the UI and logs provide the exact Bootstrap Git URL and menu instructions. The bridge performs an exact type/method lookup and never scans assemblies. A source migration remains actionable even when target SHA or `package.json` metadata cannot be fetched.
 
@@ -289,7 +289,7 @@ Unknown Git revisions are shown as "Cannot determine update" while the package r
 
 The installer can also check for updates automatically when Unity starts and when the Package Installer window opens. Startup checks wait until Unity is not compiling or updating, run at most once per editor session, cache their statuses, and log actionable results plus a completion summary without opening a modal or installing anything. Window-open checks are throttled so reopening the window does not repeatedly hit remotes. These settings are stored in `EditorPrefs` and can be toggled from the window header.
 
-`Update` and the contextual `Update all (N)` action reuse Unity Package Manager installation through `Client.Add` with the selected channel URL after dependency-first planning has installed any missing registered Deucarian dependencies. After `Check Updates` finds actionable updates, return to the root `Deucarian` / `Ecosystem Overview` context to use `Update all (N)`.
+`Update` and the contextual `Update all (N)` action reuse Unity Package Manager installation through `Client.Add` with the selected channel URL after dependency-first planning has installed any missing registered KernKit dependencies. After `Check Updates` finds actionable updates, return to the `KernKits Overview` root to use `Update all (N)`.
 
 The installer package itself is included in update discovery when it is installed in the current project. Multi-package operations place Package Installer last. After a successful self-update, the installer persists the source assembly version and module identity across domain reloads; if Unity Package Manager resolved the new package while the previous assembly is still running, the row shows `Reload pending` with a `Retry Script Reload` action.
 
@@ -420,14 +420,14 @@ After installing, updating, or removing a package, the installer refreshes insta
 
 - This package is editor-only. It has no `Runtime` folder and should not be referenced by game code.
 - The installer uses a bundled registry first and a remote registry refresh when available; it does not auto-discover GitHub repositories.
-- Update comparisons use Git references; registry-installed Deucarian packages are offered an explicit migration to their catalog Git URL.
+- Update comparisons use Git references; registry-installed KernKits are offered an explicit migration to their catalog Git URL.
 - The installer cannot know download-byte progress for Git packages.
 - Sample import avoids silent overwrite; there is no overwrite UI in this version.
 
 ## Architecture / Contributor Notes
 
 - [AGENTS.md](AGENTS.md) contains repository-specific ownership and Codex guidance.
-- Deucarian architecture rules live in [Package Registry](https://github.com/Deucarian/Package-Registry/blob/develop/ARCHITECTURE.md).
+- KernKits architecture rules live in [Package Registry](https://github.com/Deucarian/Package-Registry/blob/develop/ARCHITECTURE.md).
 - Capability ownership is tracked in [CAPABILITY_OWNERSHIP.md](https://github.com/Deucarian/Package-Registry/blob/develop/CAPABILITY_OWNERSHIP.md).
 
 ## License

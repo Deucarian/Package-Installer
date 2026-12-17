@@ -117,10 +117,10 @@ namespace Deucarian.PackageInstaller.Editor
         private static PackageDefinition CreateInstallerPackageDefinition()
         {
             return new PackageDefinition(
-                "Deucarian Package Installer",
+                "KernKit Package Installer",
                 "com.deucarian.package-installer",
                 "https://github.com/Deucarian/Package-Installer.git#main",
-                "Editor installer window for installing and composing Deucarian Unity UPM packages.",
+                "Editor installer window for installing and composing KernKits in Unity.",
                 Array.Empty<string>(),
                 PackageKind.Tool,
                 "https://github.com/Deucarian/Package-Installer.git#develop",

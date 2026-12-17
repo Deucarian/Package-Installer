@@ -1,6 +1,6 @@
 {
   "packageId": "com.deucarian.package-installer",
-  "displayName": "Deucarian Package Installer",
+  "displayName": "KernKit Package Installer",
   "ownedCapabilities": [
     "package-management"
   ],

@@ -25,11 +25,11 @@ namespace Deucarian.PackageInstaller.Editor
             rows.Add(new PackageGraphNavigationRow(
                 PackageGraphNavigationTargetKind.Overview,
                 "overview",
-                "Deucarian Overview",
+                "KernKits Overview",
                 FormatEcosystemOverviewGroupStatusSummary(overviewStatusSummary),
                 overviewStatusSummary,
                 "package-installer",
-                "Navigate to Deucarian Overview",
+                "Navigate to KernKits Overview",
                 depth: 0,
                 hasChildren: graph != null && graph.GetRootGroups().Count > 0,
                 isExpanded: !navigationState.IsOverview,
