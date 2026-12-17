@@ -670,14 +670,14 @@ namespace Deucarian.PackageInstaller.Editor.Tests
 
             PackageDefinition coreState = PackageRegistryProvider
                 .CreatePackageDefinitions(result.Registry)
-                .Single(package => package.DisplayName == "Deucarian Core State");
+                .Single(package => package.PackageId == "com.deucarian.core-state");
 
             string[] dependencyIds = result.Registry.packages
                 .Where(package => package.dependencies != null)
                 .SelectMany(package => package.dependencies)
                 .ToArray();
 
-            Assert.AreEqual("com.deucarian.core-state", coreState.PackageId);
+            Assert.AreEqual("KernKit Core State", coreState.DisplayName);
             Assert.IsFalse(dependencyIds.Contains("com.deucarian.core-state-legacy"));
         }
 
@@ -692,7 +692,7 @@ namespace Deucarian.PackageInstaller.Editor.Tests
 
             PackageRegistryEntry objectLoading = result.Registry.packages
                 .Single(package => package.id == "com.deucarian.object-loading");
-            Assert.AreEqual("Deucarian Object Loading", objectLoading.displayName);
+            Assert.AreEqual("KernKit Object Loading", objectLoading.displayName);
             Assert.AreEqual("Core", objectLoading.category);
             CollectionAssert.AreEqual(
                 new[]
@@ -710,7 +710,7 @@ namespace Deucarian.PackageInstaller.Editor.Tests
 
             PackageRegistryEntry integration = result.Registry.packages
                 .Single(package => package.id == "com.deucarian.object-loading.api-integration");
-            Assert.AreEqual("Deucarian Object Loading API Integration", integration.displayName);
+            Assert.AreEqual("KernKit Object Loading API Integration", integration.displayName);
             Assert.AreEqual("Integration", integration.category);
             CollectionAssert.AreEqual(
                 new[]
@@ -733,7 +733,7 @@ namespace Deucarian.PackageInstaller.Editor.Tests
             PackageRegistryEntry common = result.Registry.packages
                 .Single(package => package.id == "com.deucarian.common");
 
-            Assert.AreEqual("Deucarian Common", common.displayName);
+            Assert.AreEqual("KernKit Common", common.displayName);
             Assert.AreEqual("Core", common.category);
             Assert.AreEqual("Core", common.type);
             Assert.AreEqual("Infrastructure", common.ecosystemGroup);
@@ -758,7 +758,7 @@ namespace Deucarian.PackageInstaller.Editor.Tests
 
             PackageRegistryEntry diagnostics = result.Registry.packages
                 .Single(package => package.id == "com.deucarian.diagnostics");
-            Assert.AreEqual("Deucarian Diagnostics", diagnostics.displayName);
+            Assert.AreEqual("KernKit Diagnostics", diagnostics.displayName);
             Assert.AreEqual("Tools", diagnostics.category);
             CollectionAssert.AreEqual(
                 new[]
