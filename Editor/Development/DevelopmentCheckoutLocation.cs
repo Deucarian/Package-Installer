@@ -10,7 +10,7 @@ namespace Deucarian.PackageInstaller.Editor.Development
         {
             DevelopmentGitPolicy.RequireAbsolutePath(project);
             if (!Regex.IsMatch(packageId ?? "", @"^com\.deucarian\.[a-z0-9][a-z0-9.-]*$"))
-                throw new DevelopmentGitException("Select an installed Deucarian package.");
+                throw new DevelopmentGitException("Select an installed KernKit.");
             return Path.Combine(Path.GetFullPath(project), ".deucarian", "checkouts", packageId);
         }
 

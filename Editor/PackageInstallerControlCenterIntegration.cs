@@ -15,7 +15,7 @@ namespace Deucarian.PackageInstaller.Editor
             DeucarianToolRegistry.Register(new DeucarianToolDescriptor(
                 DeucarianToolIds.PackageInstaller,
                 "Package Installer",
-                "Browse, install, update, and compose Deucarian packages.",
+                "Browse, install, update, and compose KernKits.",
                 DeucarianControlCenterArea.BuildAndPackages,
                 PackageInstallerWindow.Open,
                 PackageId,

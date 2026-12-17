@@ -10,8 +10,8 @@ namespace Deucarian.PackageInstaller.Editor
     internal sealed partial class PackageInstallerWindow
     {
         private static string PackageTitle(PackageDefinition package) =>
-            package.DisplayName.StartsWith("Deucarian ", StringComparison.Ordinal)
-                ? package.DisplayName.Substring("Deucarian ".Length) : package.DisplayName;
+            PackageGraphPresentationPolicy.GetGraphTitle(
+                package.DisplayName, PackageGraphNodePresentationLevel.Compact);
 
         private static string PackageIcon(PackageDefinition package) =>
             DeucarianEditorIcons.GetPackageIcon(GetPackageIconKey(package))?.name ?? DeucarianEditorIconIds.Package;
