@@ -36,7 +36,7 @@ namespace Deucarian.PackageInstaller.Editor.Development
             string installedSource = null)
         {
             if (!PackageDevelopmentSessionStore.ValidPackageId(packageId))
-                throw new InvalidOperationException("Select an installed Deucarian package.");
+                throw new InvalidOperationException("Select an installed KernKit.");
             if (IsManaged(packageId)) throw new InvalidOperationException("This package already has a local development session.");
             SourceManifestEdit.ValidateReference(installedReference);
             if (string.Equals(installedSource, "Embedded", StringComparison.Ordinal))

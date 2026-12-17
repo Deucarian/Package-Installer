@@ -22,7 +22,7 @@ namespace Deucarian.PackageInstaller.Editor
                 InfrastructureGroupId,
                 "Infrastructure",
                 string.Empty,
-                "Cross-cutting shared infrastructure used by multiple Deucarian packages.",
+                "Cross-cutting shared infrastructure used by multiple KernKits.",
                 10,
                 "network",
                 "infrastructure"),

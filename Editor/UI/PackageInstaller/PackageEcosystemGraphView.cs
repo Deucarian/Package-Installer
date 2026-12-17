@@ -820,13 +820,13 @@ namespace Deucarian.PackageInstaller.Editor
             if (groupPath.Length == 0 && focusedPackage == null)
             {
                 _breadcrumbRow.Add(PackageGraphToolbarControls.CreateBreadcrumbCurrent(
-                    "Deucarian",
+                    "KernKits",
                     DeucarianEditorIconIds.Network));
             }
             else
             {
                 _breadcrumbRow.Add(PackageGraphToolbarControls.CreateBreadcrumbButton(
-                    "Deucarian",
+                    "KernKits",
                     DeucarianEditorIconIds.Network,
                     NavigateToRoot));
             }
@@ -1411,7 +1411,7 @@ namespace Deucarian.PackageInstaller.Editor
                 return;
             }
 
-            _legend.Add(PackageGraphToolbarControls.CreateLegendItem(DeucarianEditorIconIds.Network, "Deucarian root", "dpi-graph-legend__line--root"));
+            _legend.Add(PackageGraphToolbarControls.CreateLegendItem(DeucarianEditorIconIds.Network, "KernKits root", "dpi-graph-legend__line--root"));
             _legend.Add(PackageGraphToolbarControls.CreateLegendItem(DeucarianEditorIconIds.FolderTree, "Group", "dpi-graph-legend__line--group"));
             _legend.Add(PackageGraphToolbarControls.CreateLegendItem(DeucarianEditorIconIds.Package, "Package", "dpi-graph-legend__line--package"));
             _legend.Add(PackageGraphToolbarControls.CreateLegendItem(DeucarianEditorIconIds.Success, "Installed", "dpi-graph-legend__line--installed"));

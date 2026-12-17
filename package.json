@@ -1,8 +1,8 @@
 {
   "name": "com.deucarian.package-installer",
   "version": "1.7.6",
-  "displayName": "Deucarian Package Installer",
-  "description": "Editor-only installer window for installing and composing Deucarian Unity UPM packages.",
+  "displayName": "KernKit Package Installer",
+  "description": "Editor-only installer window for installing and composing KernKits in Unity.",
   "license": "MIT",
   "unity": "2021.3",
   "author": {

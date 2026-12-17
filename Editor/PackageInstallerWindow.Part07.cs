@@ -129,8 +129,8 @@ namespace Deucarian.PackageInstaller.Editor
             bool compact = position.width < 1100f;
 
             DeucarianEditorChrome.DrawBrandHeader(
-                "Deucarian Package Installer",
-                "Install, update, remove, and compose Deucarian packages through first-class integration packages.");
+                "KernKit Package Installer",
+                "Install, update, remove, and compose KernKits through first-class integration packages.");
 
             ImGui.BeginSurface(
                 DeucarianEditorStyles.SectionBox,

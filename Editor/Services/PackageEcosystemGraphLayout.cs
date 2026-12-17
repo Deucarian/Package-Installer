@@ -61,7 +61,8 @@ namespace Deucarian.PackageInstaller.Editor
         private const float FocusCompactToMicroZoom = 0.50f;
         private const float FocusCompactToFullZoom = 0.98f;
         private const float FocusFullToCompactZoom = 0.84f;
-        private const string RedundantGraphTitlePrefix = "Deucarian ";
+        private const string LegacyPrefix = "Deucarian ";
+        private const string KitPrefix = "KernKit ";
 
         public static PackageGraphNodeMetrics GetMetrics(PackageGraphNodePresentationLevel level)
         {
@@ -141,13 +142,12 @@ namespace Deucarian.PackageInstaller.Editor
         {
             string title = string.IsNullOrWhiteSpace(displayName) ? string.Empty : displayName.Trim();
 
-            if (level == PackageGraphNodePresentationLevel.Full ||
-                !title.StartsWith(RedundantGraphTitlePrefix, StringComparison.OrdinalIgnoreCase))
-            {
-                return title;
-            }
-
-            return title.Substring(RedundantGraphTitlePrefix.Length).Trim();
+            if (level == PackageGraphNodePresentationLevel.Full) return title;
+            if (title.StartsWith(KitPrefix, StringComparison.OrdinalIgnoreCase))
+                return title.Substring(KitPrefix.Length).Trim();
+            if (title.StartsWith(LegacyPrefix, StringComparison.OrdinalIgnoreCase))
+                return title.Substring(LegacyPrefix.Length).Trim();
+            return title;
         }
 
         private static PackageGraphNodePresentationLevel ResolveOverview(
